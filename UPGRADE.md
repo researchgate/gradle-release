@@ -4,7 +4,7 @@
 
 * Minimum gradle version is now 6.0.0
 * Release extension and svn/git configuration fields are now of type Property
-* Replaced dynamic property handling in grovvy with fields (git / svn in release extension)
+* Replaced dynamic property handling in Groovy with fields (git / svn in release extension)
 * Removed pushToCurrentBranch configuration
 * Removed tagPrefix configuration that got replaced by tagTemplate
 * Release related tasks are now classes
@@ -17,7 +17,7 @@
 
 If you are using one or more of the git options (```requireBranch```, ```pushToRemote``` or ```pushToCurrentBranch```) you need to adapt your configuration.
 
-In you build.gradle either replace:
+In your build.gradle either replace:
 
 ```git.<option> = '<value>'``` with ```release.git.<option> = '<value>'```
 
@@ -43,7 +43,7 @@ release {
 
 **RECOMMENDED**
 
-Formally it was usually done by adding
+Formerly it was usually done by adding
 
 ```
 createReleaseTag.dependsOn uploadArchives
