@@ -58,6 +58,24 @@ class ReleasePluginTests extends Specification {
         project.file('version.properties').text == 'version=1.2\n'
     }
 
+    def 'version is written to a custom versionPropertyFile that is configured after the plugin was applied'() {
+        given:
+        project.file('version.properties').text = 'version=1.4-SNAPSHOT\n'
+        project.version = '1.4-SNAPSHOT'
+        project.ext['release.useAutomaticVersion'] = 'true'
+        (project.extensions.release as ReleaseExtension).with {
+            versionPropertyFile.set('version.properties')
+        }
+        // creates the SCM adapter from the PluginHelper the plugin made in apply()
+        def createScmAdapter = project.tasks.createScmAdapter
+        createScmAdapter.actions.each { it.execute(createScmAdapter) }
+        when:
+        (project.tasks.updateVersion as UpdateVersion).updateVersion()
+        then:
+        project.version == '1.5-SNAPSHOT'
+        project.file('version.properties').readLines()[0] == 'version=1.5-SNAPSHOT'
+    }
+
     def 'version is properly unsnapshot when using default snapshot suffix'() {
         given:
         def testVersionPropertyFile = project.file('gradle.properties')
