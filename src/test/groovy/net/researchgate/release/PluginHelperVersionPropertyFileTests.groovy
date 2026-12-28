@@ -58,6 +58,17 @@ public class PluginHelperVersionPropertyFileTests extends Specification {
         helper.propertiesFile.name == 'custom.properties'
     }
 
+    def 'should find properties file configured after the helper was created'() {
+        given:
+        def earlyHelper = getHelper()
+        (project.extensions.release as ReleaseExtension).with {
+            versionPropertyFile.set('custom.properties')
+        }
+        expect:
+        earlyHelper.propertiesFile.name == 'custom.properties'
+        earlyHelper.toCacheable().propertiesFile.name == 'custom.properties'
+    }
+
     def 'by default should update `version` property from props file'() {
         given:
         helper.updateVersionProperty("2.2")

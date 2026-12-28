@@ -19,6 +19,8 @@ import org.gradle.api.Project
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
+import java.util.concurrent.Callable
+
 class PluginHelper {
 
     private static final String LINE_SEP = System.getProperty('line.separator')
@@ -214,13 +216,17 @@ class PluginHelper {
         private File projectRootDir
         private File propertiesFile
 
+        // Resolved on demand: `release { versionPropertyFile = ... }` is only evaluated after the plugin
+        // (and so this instance) was created. Not part of the serialized state, see readExternal.
+        private transient Callable<File> propertiesFileResolver
+
         private Logger log
 
         protected Executor executor
 
         Cacheable(Project project, ReleaseExtension extension) {
             projectRootDir = project.rootDir
-            propertiesFile = project.file(extension.versionPropertyFile)
+            propertiesFileResolver = { project.file(extension.versionPropertyFile) } as Callable<File>
             log = project.logger
         }
 
@@ -232,7 +238,7 @@ class PluginHelper {
         @Override
         void writeExternal(ObjectOutput objectOutput) throws IOException {
             objectOutput.writeUTF(projectRootDir.path)
-            objectOutput.writeUTF(propertiesFile.path)
+            objectOutput.writeUTF(getPropertiesFile().path)
         }
 
         @Override
@@ -242,7 +248,7 @@ class PluginHelper {
         }
 
         File getPropertiesFile() {
-            propertiesFile
+            propertiesFileResolver != null ? propertiesFileResolver.call() : propertiesFile
         }
 
         String exec(
