@@ -75,7 +75,7 @@ class KotlinDSLTest extends GitSpecification {
         gitCheckoutBranch(remoteGit)
         remoteGit.reset().setMode(ResetCommand.ResetType.HARD).setRef("HEAD").call()
         then: 'execution was successful'
-        result.tasks.each {it.outcome == TaskOutcome.SUCCESS }
+        result.tasks.every { it.outcome == TaskOutcome.SUCCESS }
         and: 'project version updated'
         propertiesFile.text == 'version=1.2\n'
         and: 'mo modified files in local repo'
